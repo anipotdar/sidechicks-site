@@ -1,23 +1,25 @@
 ---
 import Base from '../layouts/Base.astro';
-import { SITE, links } from '../config';
+import { SITE, links, repoSlug } from '../config';
 import { tools } from '../data/tools';
 import { fallbackGaps } from '../data/gaps';
 
 const statusLabel = { live: 'Live', beta: 'In beta', building: 'Building now', next: 'Up next' } as const;
 
-const rotation = tools.map((t) => ({
-  platform: t.gap.platform,
-  missing: t.gap.missing,
-  name: t.name,
-  status: t.status,
-  href: t.install || (t.repo ? `https://github.com/${t.repo}` : '#shelf'),
-}));
+const rotation = tools.flatMap((t) =>
+  t.gaps.map((g) => ({
+    platform: g.platform,
+    missing: g.missing,
+    name: t.name,
+    status: t.status,
+    href: t.install || (t.repo ? `https://github.com/${repoSlug(t.repo)}` : '#shelf'),
+  })),
+);
 
 const shippedDates = tools.filter((t) => t.shipped && (t.status === 'live' || t.status === 'beta')).map((t) => t.shipped!);
 const lastShipped = shippedDates.sort().at(-1) ?? '';
 const shippedCount = shippedDates.length;
-const repos = tools.map((t) => t.repo).filter(Boolean);
+const repos = tools.map((t) => repoSlug(t.repo)).filter(Boolean);
 const first = rotation[0];
 ---
 <Base>
@@ -29,6 +31,7 @@ const first = rotation[0];
     </p>
     <p class="fix" aria-hidden="true" data-fix>Now it does. Meet <a href={first.href}>{first.name}</a>.</p>
 
+
     <div class="intro measure">
       <p>
         I'm {SITE.owner}. I find the small, obvious things big platforms never get around to building,
@@ -36,13 +39,22 @@ const first = rotation[0];
         If one makes your day, <a href={links.bmc}>buy me a coffee</a>.
       </p>
       <div class="cta">
-        <a class="btn" href="#tasty">Get the tasty emails 👅</a>
-        <a class="btn ghost" href="#shelf">Browse the shelf</a>
+        <a class="btn" href="#shelf">Browse the shelf</a>
+        <a class="btn ghost" href="#gaps">Pitch a gap</a>
       </div>
-      <p class="streak muted" data-last={lastShipped}>
+      <p class="streak" data-last={lastShipped}>
         {lastShipped ? 'Last tool shipped recently.' : 'First tool is in the oven.'}
       </p>
     </div>
+    <a class="sticker" href={links.bmc} aria-label="Free forever. Buy me a coffee if you like it.">
+      <svg viewBox="0 0 200 200" aria-hidden="true">
+        <defs><path id="ring" d="M100,100 m-68,0 a68,68 0 1,1 136,0 a68,68 0 1,1 -136,0" /></defs>
+        <circle cx="100" cy="100" r="96" fill="#ffffff" />
+        <circle cx="100" cy="100" r="89" fill="#111111" />
+        <text><textPath href="#ring" textLength="420" lengthAdjust="spacing">free forever ✦ open source ✦ no strings attached ✦</textPath></text>
+      </svg>
+      <span class="tongue" aria-hidden="true">👅</span>
+    </a>
   </div>
 
   <script type="application/json" id="rotation" set:html={JSON.stringify(rotation)} />
@@ -52,7 +64,7 @@ const first = rotation[0];
     <div class="wrap">
       <h2>The shelf</h2>
       <p class="lede measure">Everything I've built or am building. All free, all MIT-licensed.</p>
-      <ul class="shelf">
+      <ul class="shelf panel">
         {tools.map((t) => (
           <li class={`tool is-${t.status}`}>
             <div class="tool-id">
@@ -65,7 +77,7 @@ const first = rotation[0];
               {(t.install || t.repo) && (
                 <p class="tool-links">
                   {t.install && <a href={t.install}>Install</a>}
-                  {t.repo && <a href={`https://github.com/${t.repo}`}>Source <span class="num" data-stars={t.repo}></span></a>}
+                  {t.repo && <a href={`https://github.com/${repoSlug(t.repo)}`}>Source <span class="num" data-stars={repoSlug(t.repo)}></span></a>}
                   <a href={links.bmc}>Tip ☕</a>
                 </p>
               )}
@@ -87,7 +99,7 @@ const first = rotation[0];
         What's the one thing your favourite app is missing? Pitch it on GitHub and vote with a 👍.
         The top gap each month becomes the next build.
       </p>
-      <ol class="board" data-board data-repo={`${SITE.github}/${SITE.siteRepo}`}>
+      <ol class="board panel" data-board data-repo={`${SITE.github}/${SITE.siteRepo}`}>
         {fallbackGaps.map((g) => (
           <li><span class="votes num">{g.votes}</span><span class="title">{g.title}</span></li>
         ))}
@@ -97,23 +109,6 @@ const first = rotation[0];
         <a class="btn" href={links.pitch}>Pitch a gap</a>
         <a class="btn ghost" href={links.gaps}>See every pitch</a>
       </div>
-    </div>
-  </section>
-
-  <!-- ── Newsletter ────────────────────────────────────────────── -->
-  <section id="tasty" class="tasty">
-    <div class="wrap">
-      <h2 class="tasty-title">We send tasty emails <span aria-hidden="true">👅</span></h2>
-      <p class="lede measure">
-        One email a week. The gap I found, how I built the fix, and the data and AI plumbing
-        underneath, explained so you could build it too. Plus the honest numbers.
-      </p>
-      <form class="signup" action={`${links.substack}/subscribe`} method="get" target="_blank" novalidate data-signup>
-        <label class="sr-only" for="email">Email address</label>
-        <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required />
-        <button class="btn" type="submit">Feed me</button>
-      </form>
-      <p class="signup-msg muted" role="status" data-signup-msg>No spam. Unsubscribe in one click.</p>
     </div>
   </section>
 
@@ -127,6 +122,23 @@ const first = rotation[0];
       <p class="muted measure">Stars update live. The rest I update by hand, honestly.</p>
     </div>
   </section>
+  <!-- ── Newsletter ────────────────────────────────────────────── -->
+  <section id="tasty" class="tasty">
+    <div class="wrap">
+      <h2 class="tasty-title">We send tasty emails <span class="lick" aria-hidden="true">👅</span></h2>
+      <p class="lede measure">
+        One email a week. The gap I found, how I built the fix, and the data and AI plumbing
+        underneath, explained so you could build it too. Plus the honest numbers.
+      </p>
+      <form class="signup" action={`${links.substack}/subscribe`} method="get" target="_blank" novalidate data-signup>
+        <label class="sr-only" for="email">Email address</label>
+        <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required />
+        <button class="btn" type="submit">Feed me</button>
+      </form>
+      <p class="signup-msg muted" role="status" data-signup-msg>No spam. Unsubscribe in one click.</p>
+    </div>
+  </section>
+
 </Base>
 
 <script>
@@ -135,95 +147,119 @@ const first = rotation[0];
 
 <style>
   /* Hero */
-  .hero { padding-block: clamp(3rem, 10vw, 7.5rem) clamp(3rem, 8vw, 5.5rem); }
+  .hero { position: relative; padding-block: clamp(4rem, 12vw, 9rem) clamp(4.5rem, 10vw, 7rem); }
   .gap {
-    font-size: clamp(2.5rem, 7.4vw, 5.6rem);
-    font-weight: 800; letter-spacing: -0.04em; line-height: 1.02;
-    margin: 0; max-width: 15ch; cursor: pointer;
-    min-height: 2.04em; /* two lines reserved so the page never jumps */
+    font-size: clamp(3rem, 9vw, 7rem);
+    font-weight: 400; letter-spacing: -0.068em; line-height: 0.95;
+    margin: 0; max-width: 12.5ch; cursor: pointer;
+    min-height: 1.9em;
     display: flex; align-items: flex-end;
+    text-wrap: balance;
   }
-  .gap-line { transition: opacity 0.35s ease, transform 0.35s ease; }
-  .gap.is-out .gap-line { opacity: 0; transform: translateY(0.15em); }
-  .miss { position: relative; white-space: nowrap; }
+  .gap-line { transition: opacity 0.35s ease, transform 0.35s ease, filter 0.35s ease; }
+  .gap.is-out .gap-line { opacity: 0; transform: translateY(0.1em); filter: blur(5px); }
+  .miss { position: relative; white-space: nowrap; transition: color 0.45s; }
+  .gap.is-struck .miss { color: #c4c4c2; }
   .miss::after {
-    content: ''; position: absolute; left: -0.04em; right: -0.04em; top: 52%;
-    height: 0.13em; background: var(--lip); border-radius: 0.1em;
+    content: ''; position: absolute; left: -0.04em; right: -0.04em; top: 55%;
+    height: 0.06em; min-height: 3px; background: var(--lip); border-radius: 1em;
     transform: scaleX(0); transform-origin: left center;
-    transition: transform 0.5s cubic-bezier(0.7, 0, 0.2, 1);
+    transition: transform 0.55s cubic-bezier(0.7, 0, 0.2, 1);
   }
   .gap.is-struck .miss::after { transform: scaleX(1); }
 
   .fix {
-    font-size: clamp(1.35rem, 3vw, 2rem); font-weight: 600; letter-spacing: -0.02em;
-    margin: 0.9rem 0 0; min-height: 1.4em;
+    font-size: clamp(1.25rem, 2.5vw, 1.7rem); letter-spacing: -0.035em; color: var(--mute);
+    margin: 1.4rem 0 0; min-height: 1.4em;
     opacity: 0; transform: translateY(0.3em);
-    transition: opacity 0.4s ease, transform 0.4s ease;
+    transition: opacity 0.45s ease, transform 0.45s ease;
   }
   .fix.is-shown { opacity: 1; transform: none; }
-  .fix a { color: var(--lip); text-decoration-thickness: 2px; }
+  .fix a { color: var(--ink); text-decoration-color: var(--lip); text-decoration-thickness: 1.5px; }
 
-  .intro { margin-top: clamp(2.5rem, 6vw, 4rem); font-size: 1.15rem; }
-  .cta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
-  .streak { font-size: 0.95rem; margin-top: 1.25rem; }
-
-  @media (prefers-reduced-motion: reduce) {
-    .gap-line, .miss::after, .fix { transition: none; }
+  .sticker {
+    position: absolute; right: var(--gutter); top: clamp(3rem, 8vw, 6rem);
+    width: clamp(7rem, 12vw, 9.5rem); aspect-ratio: 1; font-size: clamp(0.62rem, 1.05vw, 0.86rem);
+    transform: rotate(-12deg); display: block;
+    filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.14)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.12));
+    transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
   }
+  .sticker:hover { transform: rotate(-2deg) scale(1.05); }
+  .sticker svg { width: 100%; height: 100%; display: block; }
+  .sticker text { font: 400 14px var(--font); fill: #ffffff; letter-spacing: 0.02em; }
+  .tongue { position: absolute; inset: 0; display: grid; place-items: center; font-size: 2.8em; line-height: 1; }
+
+  .intro { margin-top: clamp(3rem, 6vw, 4.5rem); font-size: 1.08rem; color: #3a3a3a; }
+  .cta { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 2rem; }
+  .streak { display: flex; align-items: center; gap: 0.55rem; font-size: 0.86rem; margin-top: 1.5rem; color: var(--mute); }
+  .streak::before { content: ''; flex: none; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--lip); }
+
+  @media (max-width: 44rem) {
+    .sticker { position: relative; right: auto; top: auto; margin-top: 2.25rem; width: 6rem; font-size: 0.54rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gap-line, .miss, .miss::after, .fix, .sticker { transition: none; }
+  }
+
+  /* Lists shared by the shelf and the board */
+  .panel { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
 
   /* Shelf */
-  .shelf { list-style: none; margin: 0; padding: 0; }
   .tool {
-    display: grid; grid-template-columns: minmax(12rem, 18rem) 1fr; gap: 0.5rem 3rem;
-    padding-block: 2rem; border-top: 1px solid var(--rule);
+    display: grid; grid-template-columns: minmax(12rem, 20rem) minmax(0, 1fr); gap: 0.75rem 3rem;
+    padding-block: 2.25rem; border-bottom: 1px solid var(--rule);
   }
-  .tool:last-child { border-bottom: 1px solid var(--rule); }
-  .tool h3 { font-size: 1.45rem; }
-  .tool-body { max-width: var(--measure); }
+  .tool h3 { font-size: clamp(1.45rem, 2.4vw, 1.8rem); }
+  .tool-body { max-width: var(--measure); color: #3a3a3a; }
   .tool-body p:last-child { margin-bottom: 0; }
-  .hood { font-size: 0.95rem; }
-  .tool-links { display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; font-weight: 600; }
+  .hood { font-size: 0.9rem; }
+  .tool-links { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; font-weight: 500; color: var(--ink); }
   .is-next h3 { color: var(--mute); }
 
-  .status { display: flex; align-items: center; gap: 0.5rem; font-size: 0.92rem; margin: 0.5rem 0 0; color: var(--mute); }
-  .dot { width: 0.6rem; height: 0.6rem; border-radius: 50%; border: 2px solid var(--lip); }
-  .is-live .dot, .is-beta .dot { background: var(--lip); }
-  .is-building .dot { background: linear-gradient(90deg, var(--lip) 50%, transparent 50%); }
-  .is-next .dot { border-style: dashed; border-color: var(--mute); }
+  .status { display: flex; align-items: center; gap: 0.5rem; margin: 0.7rem 0 0; font-size: 0.84rem; color: var(--mute); }
+  .dot { width: 0.42rem; height: 0.42rem; border-radius: 50%; border: 1.5px solid var(--ink); }
+  .is-live .dot, .is-beta .dot { background: var(--lip); border-color: var(--lip); }
+  .is-building .dot { background: linear-gradient(90deg, var(--ink) 50%, transparent 50%); }
+  .is-next .dot { border-color: #bdbdbb; border-style: dashed; }
 
-  @media (max-width: 40rem) {
-    .tool { grid-template-columns: 1fr; }
-  }
+  @media (max-width: 44rem) { .tool { grid-template-columns: minmax(0, 1fr); } }
 
   /* Gap board */
-  .board { list-style: none; counter-reset: gap; margin: 0; padding: 0; max-width: 46rem; }
   .board :global(li) {
-    display: grid; grid-template-columns: 3.5rem 1fr; align-items: baseline;
-    padding-block: 0.85rem; border-top: 1px solid var(--rule); font-size: 1.1rem;
+    display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); align-items: baseline;
+    padding-block: 1.15rem; border-bottom: 1px solid var(--rule); font-size: 1.08rem; letter-spacing: -0.02em;
   }
-  .board :global(li:last-child) { border-bottom: 1px solid var(--rule); }
-  .board :global(.votes) { font-weight: 800; color: var(--lip); }
-  .board :global(.votes)::after { content: ' 👍'; font-size: 0.75em; }
+  .board :global(.votes) { font-size: 1.4rem; letter-spacing: -0.04em; }
+  .board :global(.votes)::after { content: ' 👍'; font-size: 0.55em; }
   .board :global(a) { text-decoration: none; }
   .board :global(a:hover) { text-decoration: underline; }
-  .board-note { font-size: 0.9rem; margin-top: 0.9rem; }
-
-  /* Newsletter */
-  .tasty { background: var(--blush); border-top: 0; }
-  :root[data-theme='night'] .tasty { background: #23192c; }
-  .tasty-title { font-size: clamp(2.2rem, 5.5vw, 3.6rem); letter-spacing: -0.035em; }
-  .tasty .lede { color: var(--ink); opacity: 0.8; }
-  .signup { display: flex; gap: 0.6rem; flex-wrap: wrap; max-width: 32rem; }
-  .signup input {
-    flex: 1 1 15rem; font: inherit; font-size: 1.05rem; color: var(--ink);
-    padding: 0.8rem 1.2rem; border-radius: 999px;
-    border: 1.5px solid var(--ink); background: var(--paper);
-  }
-  .signup input:focus-visible { outline-offset: 2px; }
-  .signup input[aria-invalid='true'] { border-color: var(--lip); }
-  .signup-msg { font-size: 0.92rem; margin-top: 0.9rem; color: var(--ink); opacity: 0.75; }
+  .board-note { font-size: 0.86rem; margin-top: 1rem; }
 
   /* Numbers */
-  .numbers { font-size: clamp(1.3rem, 2.6vw, 1.7rem); line-height: 1.45; font-weight: 500; letter-spacing: -0.01em; margin-top: 1.25rem; }
-  .numbers strong { font-weight: 800; color: var(--lip); }
+  .numbers { color: #a3a3a1; font-size: clamp(1.5rem, 3.3vw, 2.4rem); line-height: 1.25; letter-spacing: -0.04em; margin-top: 1.5rem; max-width: 24ch; text-wrap: balance; }
+  .numbers strong { font-weight: 400; color: var(--ink); }
+  .numbers + .muted { font-size: 0.88rem; }
+
+  /* Newsletter, last thing on the page */
+  .tasty { background: var(--soft); border-top: 0; }
+  .tasty-title { font-size: clamp(2.8rem, 7.5vw, 5.75rem); letter-spacing: -0.068em; line-height: 0.95; }
+  .lick { font-size: 0.78em; }
+  .signup {
+    display: flex; gap: 0.35rem; flex-wrap: wrap; max-width: 32rem;
+    padding: 0.35rem; border-radius: 999px; background: var(--paper); border: 1px solid #dcdcda;
+    transition: border-color 0.15s;
+  }
+  .signup:focus-within { border-color: var(--ink); }
+  .signup input {
+    flex: 1 1 12rem; font: inherit; font-size: 1rem; color: var(--ink);
+    min-height: 2.75rem; padding: 0 1rem; border: 0; border-radius: 999px; background: transparent;
+  }
+  .signup input::placeholder { color: #a5a5a3; }
+  .signup input:focus-visible { outline: none; }
+  .signup input[aria-invalid='true'] { color: #c4124f; }
+  .signup-msg { font-size: 0.86rem; margin-top: 1rem; color: var(--mute); }
+  @media (max-width: 30rem) {
+    .signup { border-radius: 1.4rem; }
+    .signup .btn { flex: 1 1 100%; }
+  }
 </style>

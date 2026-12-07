@@ -1,5 +1,5 @@
 ---
-import '@fontsource-variable/schibsted-grotesk';
+import '@fontsource-variable/geist';
 import '../styles/global.css';
 import { SITE, links } from '../config';
 
@@ -18,20 +18,13 @@ const og = new URL('/og.png', SITE.url).href;
   <meta name="description" content={description} />
   <link rel="canonical" href={canonical} />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <meta name="theme-color" content="#f7f7f4" />
+  <meta name="theme-color" content="#ffffff" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content={fullTitle} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonical} />
   <meta property="og:image" content={og} />
   <meta name="twitter:card" content="summary_large_image" />
-  <script is:inline>
-    try {
-      const saved = localStorage.getItem('shift');
-      const night = saved ? saved === 'night' : matchMedia('(prefers-color-scheme: dark)').matches;
-      if (night) document.documentElement.dataset.theme = 'night';
-    } catch (e) {}
-  </script>
 </head>
 <body>
   <a class="sr-only" href="#main">Skip to content</a>
@@ -41,7 +34,7 @@ const og = new URL('/og.png', SITE.url).href;
       <a href="/#shelf">Shelf</a>
       <a href="/#gaps">Gap board</a>
       <a href="/now">Now</a>
-      <button class="shift" type="button" aria-pressed="false">Night shift</button>
+      <a class="nav-tip" href={links.bmc}>Buy me a coffee</a>
     </nav>
   </header>
 
@@ -74,23 +67,23 @@ const og = new URL('/og.png', SITE.url).href;
 <style>
   .top {
     display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-    padding-block: 1.4rem; flex-wrap: wrap;
+    padding-block: 1.6rem; flex-wrap: wrap;
   }
-  .mark { font-weight: 800; font-size: 1.15rem; letter-spacing: -0.03em; text-decoration: none; }
-  .mark span { color: var(--lip); }
-  nav { display: flex; align-items: center; gap: clamp(0.9rem, 3vw, 1.75rem); font-size: 0.95rem; }
-  nav a { text-decoration: none; }
-  .shift {
-    font: inherit; font-size: 0.85rem; font-weight: 600; color: var(--ink);
-    background: none; border: 1px solid var(--rule); border-radius: 999px;
-    padding: 0.3rem 0.8rem; cursor: pointer;
-  }
-  .shift:hover { border-color: var(--lip); color: var(--lip); }
+  .mark { font-weight: 500; font-size: 1.05rem; letter-spacing: -0.045em; text-decoration: none; }
+  .mark span { color: var(--mute); }
+  nav { display: flex; align-items: center; gap: clamp(1rem, 3vw, 2rem); font-size: 0.9rem; color: var(--mute); }
+  nav a { text-decoration: none; transition: color 0.15s; }
+  nav a:hover { color: var(--ink); }
+  .nav-tip { color: var(--ink); border: 1px solid #d6d6d4; border-radius: 999px; padding: 0.35rem 0.85rem; }
+  .nav-tip:hover { border-color: var(--ink); }
+  @media (max-width: 34rem) { .nav-tip { display: none; } }
 
-  .foot { border-top: 1px solid var(--rule); padding-block: 2.5rem 3rem; font-size: 0.92rem; }
-  .telemetry { max-width: 46rem; margin-bottom: 1.5rem; }
-  .telemetry :global(b) { font-weight: 700; color: var(--lip); }
+  .foot { border-top: 1px solid var(--rule); padding-block: 2.5rem 3rem; font-size: 0.86rem; color: var(--mute); }
+  .telemetry { max-width: 44rem; margin-bottom: 1.75rem; }
+  .telemetry :global(b) { font-weight: 500; color: var(--ink); }
   .foot-row { display: flex; justify-content: space-between; gap: 1rem 2rem; flex-wrap: wrap; }
   .foot-row p { margin: 0; }
   .foot-links { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; margin: 0; padding: 0; }
+  .foot-links a { text-decoration: none; }
+  .foot-links a:hover { color: var(--ink); }
 </style>
