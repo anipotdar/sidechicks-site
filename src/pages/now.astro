@@ -3,40 +3,35 @@ import Base from '../layouts/Base.astro';
 import { links } from '../config';
 
 // Update this page whenever your focus changes. Keep it short and honest.
-const updated = '2026-12-01'; // YOUR_LAST_UPDATED_DATE
+const updated = '2026-12-07'; // change this whenever you edit the page
 const shown = new Date(updated).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 ---
 <Base title="Now" description="What I'm building, learning and reading right now.">
-  <article class="wrap now">
+  <div class="wrap"><article class="now">
     <h1>Now</h1>
     <p class="muted">What I'm focused on this month. Updated {shown}.</p>
 
     <h2>Building</h2>
     <ul>
-      <li>Getting StickStack onto the Chrome Web Store.</li>
-      <li>Voice notes for Substack DMs.</li>
-      <li>YOUR_ITEM: anything else on the bench.</li>
+      <li><a href="https://chromewebstore.google.com/detail/bolpcclmlacngbodidphmlgadoojgifa">StickStack</a> is live on the Chrome Web Store. Next up: polishing it based on what early users say.</li>
+      <li>This site. It's open source, so you can <a href={links.repo}>read every line</a>.</li>
+      <li>Whatever wins the <a href="/#gaps">gap board</a> this month.</li>
     </ul>
 
-    <h2>Learning</h2>
+    <h2>Writing</h2>
     <ul>
-      <li>YOUR_ITEM: e.g. running small AI models fully in the browser.</li>
-    </ul>
-
-    <h2>Reading</h2>
-    <ul>
-      <li>YOUR_ITEM</li>
+      <li>Build notes for every tool, in <a href={links.substack}>the tasty emails</a>.</li>
     </ul>
 
     <p class="aside">
-      This is a <a href="https://nownownow.com/about">now page</a>. Got a gap you want fixed?
+      This is a <a href="https://nownownow.com/about">now page</a>. Got a gap you want fixed?{' '}
       <a href={links.pitch}>Pitch it</a>.
     </p>
-  </article>
+  </article></div>
 </Base>
 
 <style>
-  .now { max-width: calc(var(--measure) + 2 * var(--gutter)); padding-block: clamp(3rem, 8vw, 6rem); }
+  .now { max-width: var(--measure); padding-block: clamp(3rem, 8vw, 6rem); }
   h1 { font-size: clamp(3rem, 8vw, 5.5rem); letter-spacing: -0.06em; margin-bottom: 0.5rem; }
   h2 { font-size: 1.5rem; letter-spacing: -0.03em; margin: 2.75rem 0 0.75rem; }
   ul { padding-left: 1.1rem; margin: 0; }

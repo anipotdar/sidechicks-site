@@ -1,64 +1,40 @@
-// Homepage behaviour: the hero rotation, live GitHub numbers, the gap board and signup.
+// Homepage behaviour: headline replay, the pitch form, live GitHub numbers, the gap board and signup.
 
-type Slide = { platform: string; missing: string; name: string; status: string; href: string };
+// ── Headline: click to replay the strike ─────────────────────
+const headline = document.querySelector<HTMLElement>('[data-headline]');
+headline?.addEventListener('click', () => {
+  headline.classList.remove('play');
+  void headline.offsetWidth; // restart the CSS animation
+  headline.classList.add('play');
+});
 
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-// ── Hero: "<platform> has no <missing>." → strike → the fix ──
-const gapEl = document.querySelector<HTMLElement>('[data-gap]');
-const fixEl = document.querySelector<HTMLElement>('[data-fix]');
-const slides: Slide[] = JSON.parse(document.getElementById('rotation')?.textContent || '[]');
-
-function fixLine(s: Slide) {
-  const name = `<a href="${s.href}">${s.name}</a>`;
-  if (s.status === 'live' || s.status === 'beta') return `Now it does. Meet ${name}.`;
-  if (s.status === 'building') return `Fixing that right now.`;
-  return `Tell me. <a href="#gaps">I'll fix it.</a>`;
-}
-
-function render(s: Slide) {
-  gapEl!.querySelector('[data-platform]')!.textContent = s.platform;
-  gapEl!.querySelector('[data-missing]')!.textContent = s.missing;
-  fixEl!.innerHTML = fixLine(s);
-}
-
-let index = 0;
-let skip: (() => void) | null = null;
-const hold = (ms: number) =>
-  new Promise<void>((resolve) => {
-    const t = setTimeout(resolve, ms);
-    skip = () => { clearTimeout(t); resolve(); };
+// ── "Your turn": fill-in-the-blanks pitch → prefilled GitHub issue ──
+const madlib = document.querySelector<HTMLFormElement>('[data-madlib]');
+const madlibNote = document.querySelector<HTMLElement>('[data-madlib-note]');
+if (madlib) {
+  const fields = [...madlib.querySelectorAll<HTMLInputElement>('input[type=text]')];
+  const title = madlib.querySelector<HTMLInputElement>('[data-title]')!;
+  const fit = (input: HTMLInputElement) => {
+    const len = Math.max(input.value.length, input.placeholder.length);
+    input.size = Math.min(Math.max(Math.ceil(len * 0.85), 5), 30);
+  };
+  fields.forEach((f) => {
+    fit(f);
+    f.addEventListener('input', () => { fit(f); f.removeAttribute('aria-invalid'); });
   });
-
-async function play() {
-  while (true) {
-    const s = slides[index];
-    render(s);
-    gapEl!.classList.remove('is-out');
-    await hold(900);
-    gapEl!.classList.add('is-struck');
-    await wait(550);
-    fixEl!.classList.add('is-shown');
-    await hold(3600);
-    if (document.hidden) await new Promise((r) => document.addEventListener('visibilitychange', r, { once: true }));
-    gapEl!.classList.add('is-out');
-    fixEl!.classList.remove('is-shown');
-    await wait(380);
-    gapEl!.classList.remove('is-struck');
-    index = (index + 1) % slides.length;
-  }
-}
-
-if (gapEl && fixEl && slides.length) {
-  if (reduced) {
-    render(slides[0]);
-    gapEl.classList.add('is-struck');
-    fixEl.classList.add('is-shown');
-  } else {
-    gapEl.addEventListener('click', () => skip?.());
-    play();
-  }
+  madlib.addEventListener('submit', (e) => {
+    const [app, missing] = fields.map((f) => f.value.trim());
+    const empty = fields.find((f) => !f.value.trim());
+    if (empty) {
+      e.preventDefault();
+      empty.setAttribute('aria-invalid', 'true');
+      empty.focus();
+      if (madlibNote) madlibNote.textContent = 'Fill in both blanks, then pitch it.';
+      return;
+    }
+    title.value = `[Gap] ${app} has no ${missing}`;
+    if (madlibNote) madlibNote.textContent = 'Opened on GitHub in a new tab. Hit "Submit new issue" there to post it.';
+  });
 }
 
 // ── Last shipped counter ─────────────────────────────────────
@@ -121,7 +97,7 @@ async function stars(repo: string): Promise<number | null> {
       return data.items.map((i: any) => ({ title: i.title, url: i.html_url, votes: i.reactions?.['+1'] ?? 0 }));
     });
     if (!items.length) {
-      if (note) note.textContent = 'No pitches yet. Yours could be the first build.';
+      if (note) note.textContent = 'No pitches yet, so these are starter ideas. Yours could be the first real one.';
       return;
     }
     board.replaceChildren(
