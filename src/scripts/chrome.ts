@@ -1,4 +1,26 @@
-// Site-wide behaviour: page telemetry, a note for source-readers.
+// Site-wide behaviour: night shift toggle, page telemetry, a note for source-readers.
+
+// ── Night shift ──────────────────────────────────────────────
+const root = document.documentElement;
+const shift = document.querySelector<HTMLButtonElement>('.shift');
+const themeMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+
+function paintShift() {
+  const night = root.dataset.theme === 'night';
+  if (shift) {
+    shift.textContent = night ? 'Day shift' : 'Night shift';
+    shift.setAttribute('aria-pressed', String(night));
+  }
+  themeMeta?.setAttribute('content', night ? '#0d0d0d' : '#ffffff');
+}
+paintShift();
+shift?.addEventListener('click', () => {
+  const night = root.dataset.theme !== 'night';
+  if (night) root.dataset.theme = 'night';
+  else delete root.dataset.theme;
+  try { localStorage.setItem('shift', night ? 'night' : 'day'); } catch {}
+  paintShift();
+});
 
 // ── Telemetry: how this exact page load reached this visitor ──
 // Real numbers from the browser's Performance API. No analytics, no cookies.

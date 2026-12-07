@@ -19,6 +19,10 @@ const og = new URL('/og.png', SITE.url).href;
   <link rel="canonical" href={canonical} />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <meta name="theme-color" content="#ffffff" />
+  <script is:inline>
+    // White is the default. Night shift only if the visitor chose it before.
+    try { if (localStorage.getItem('shift') === 'night') document.documentElement.dataset.theme = 'night'; } catch (e) {}
+  </script>
   <meta property="og:type" content="website" />
   <meta property="og:title" content={fullTitle} />
   <meta property="og:description" content={description} />
@@ -31,9 +35,10 @@ const og = new URL('/og.png', SITE.url).href;
   <header class="top wrap">
     <a class="mark" href="/" aria-label="side chicks home">side chicks<span>.dev</span></a>
     <nav aria-label="Main">
-      <a href="/#shelf">Shelf</a>
+      <a href="/#tools">Tools</a>
       <a href="/#gaps">Gap board</a>
       <a href="/now">Now</a>
+      <button class="shift" type="button" aria-pressed="false">Night shift</button>
       <a class="nav-tip" href={links.bmc}>Buy me a coffee</a>
     </nav>
   </header>
@@ -74,7 +79,17 @@ const og = new URL('/og.png', SITE.url).href;
   nav { display: flex; align-items: center; gap: clamp(1rem, 3vw, 2rem); font-size: 0.9rem; color: var(--mute); }
   nav a { text-decoration: none; transition: color 0.15s; }
   nav a:hover { color: var(--ink); }
-  .nav-tip { color: var(--ink); border: 1px solid #d6d6d4; border-radius: 999px; padding: 0.35rem 0.85rem; }
+  .shift {
+    font: inherit; font-size: 0.85rem; color: var(--mute); background: none; cursor: pointer;
+    border: 0; padding: 0.35rem 0; transition: color 0.15s;
+  }
+  .shift:hover { color: var(--ink); }
+  .shift::before {
+    content: ''; display: inline-block; width: 0.55rem; height: 0.55rem; margin-right: 0.4rem;
+    border-radius: 50%; border: 1.5px solid currentColor; vertical-align: 0.02em;
+    background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+  }
+  .nav-tip { color: var(--ink); border: 1px solid var(--field); border-radius: 999px; padding: 0.35rem 0.85rem; }
   .nav-tip:hover { border-color: var(--ink); }
   @media (max-width: 34rem) { .nav-tip { display: none; } }
 

@@ -1,21 +1,49 @@
 /*
   White page, black type, generous air. One colour only: the pink strike
-  that crosses out a gap. Everything else stays quiet.
+  that crosses out a gap. Night shift flips the same idea to black.
 */
 
 :root {
   --paper: #ffffff;
   --ink: #111111;
+  --body: #3a3a3a;
   --mute: #7a7a7a;
+  --faint: #a3a3a1;
+  --struck: #c4c4c2;
   --soft: #f5f5f4;
   --rule: #e9e9e7;
+  --field: #dcdcda;
+  --line: #c8c8c6;
+  --btn-hover: #2b2b2b;
+  --sel: #ffd6e4;
   --lip: #ff3d7f;
+  --sticker-face: #111111;
+  --sticker-text: #ffffff;
 
   --font: 'Geist Variable', 'Helvetica Neue', Arial, sans-serif;
   --measure: 38rem;
   --wide: 68rem;
   --gutter: clamp(1.25rem, 5vw, 3rem);
   color-scheme: light;
+}
+
+:root[data-theme='night'] {
+  --paper: #0d0d0d;
+  --ink: #ededed;
+  --body: #c4c4c4;
+  --mute: #8c8c8c;
+  --faint: #6c6c6c;
+  --struck: #4a4a4a;
+  --soft: #151515;
+  --rule: #222222;
+  --field: #333333;
+  --line: #444444;
+  --btn-hover: #d4d4d4;
+  --sel: #5a1630;
+  --lip: #ff4f8b;
+  --sticker-face: #ededed;
+  --sticker-text: #0d0d0d;
+  color-scheme: dark;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -33,13 +61,14 @@ body {
   letter-spacing: -0.011em;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
+  transition: background-color 0.25s, color 0.25s;
 }
 
-a { color: inherit; text-decoration-color: #c8c8c6; text-decoration-thickness: 1px; text-underline-offset: 0.22em; transition: text-decoration-color 0.15s, color 0.15s; }
+a { color: inherit; text-decoration-color: var(--line); text-decoration-thickness: 1px; text-underline-offset: 0.22em; transition: text-decoration-color 0.15s, color 0.15s; }
 a:hover { text-decoration-color: var(--ink); }
 
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 3px; }
-::selection { background: #ffd6e4; color: var(--ink); }
+::selection { background: var(--sel); color: var(--ink); }
 
 .wrap { width: 100%; max-width: var(--wide); margin: 0 auto; padding: 0 var(--gutter); }
 .measure { max-width: var(--measure); }
@@ -60,11 +89,11 @@ section { padding-block: clamp(4.5rem, 11vw, 8rem); border-top: 1px solid var(--
   min-height: 2.75rem; padding: 0 1.3rem; border-radius: 999px;
   font: inherit; font-weight: 500; font-size: 0.94rem; letter-spacing: -0.01em;
   border: 1px solid var(--ink); background: var(--ink); color: var(--paper);
-  text-decoration: none; cursor: pointer;
+  text-decoration: none; cursor: pointer; white-space: nowrap;
   transition: background-color 0.15s, color 0.15s, border-color 0.15s;
 }
-.btn:hover { background: #2b2b2b; border-color: #2b2b2b; color: var(--paper); }
-.btn.ghost { background: transparent; color: var(--ink); border-color: #d6d6d4; }
+.btn:hover { background: var(--btn-hover); border-color: var(--btn-hover); color: var(--paper); }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--field); }
 .btn.ghost:hover { border-color: var(--ink); background: transparent; color: var(--ink); }
 
 .sr-only {
