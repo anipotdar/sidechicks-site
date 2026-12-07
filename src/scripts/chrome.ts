@@ -1,26 +1,4 @@
-// Site-wide behaviour: night shift toggle, page telemetry, a note for source-readers.
-
-// ── Night shift ──────────────────────────────────────────────
-const root = document.documentElement;
-const btn = document.querySelector<HTMLButtonElement>('.shift');
-const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-
-function paint() {
-  const night = root.dataset.theme === 'night';
-  if (btn) {
-    btn.textContent = night ? 'Day shift' : 'Night shift';
-    btn.setAttribute('aria-pressed', String(night));
-  }
-  meta?.setAttribute('content', night ? '#15121e' : '#f7f7f4');
-}
-paint();
-btn?.addEventListener('click', () => {
-  const night = root.dataset.theme !== 'night';
-  if (night) root.dataset.theme = 'night';
-  else delete root.dataset.theme;
-  try { localStorage.setItem('shift', night ? 'night' : 'day'); } catch {}
-  paint();
-});
+// Site-wide behaviour: page telemetry, a note for source-readers.
 
 // ── Telemetry: how this exact page load reached this visitor ──
 // Real numbers from the browser's Performance API. No analytics, no cookies.
@@ -56,6 +34,6 @@ else addEventListener('load', () => setTimeout(report, 0));
 // ── For the people who open DevTools ─────────────────────────
 console.log(
   '%cReading the source? You are my people.%c\nIt is all open: pitch a gap or send a PR.',
-  'font: 700 14px system-ui; color: #d01c57',
+  'font: 700 14px system-ui; color: #ff3d7f',
   'font: 12px system-ui',
 );
