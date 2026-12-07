@@ -1,0 +1,229 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE, links } from '../config';
+import { tools } from '../data/tools';
+import { fallbackGaps } from '../data/gaps';
+
+const statusLabel = { live: 'Live', beta: 'In beta', building: 'Building now', next: 'Up next' } as const;
+
+const rotation = tools.map((t) => ({
+  platform: t.gap.platform,
+  missing: t.gap.missing,
+  name: t.name,
+  status: t.status,
+  href: t.install || (t.repo ? `https://github.com/${t.repo}` : '#shelf'),
+}));
+
+const shippedDates = tools.filter((t) => t.shipped && (t.status === 'live' || t.status === 'beta')).map((t) => t.shipped!);
+const lastShipped = shippedDates.sort().at(-1) ?? '';
+const shippedCount = shippedDates.length;
+const repos = tools.map((t) => t.repo).filter(Boolean);
+const first = rotation[0];
+---
+<Base>
+  <!-- ── Hero: the gap, struck out, then fixed ─────────────────── -->
+  <div class="hero wrap">
+    <h1 class="sr-only">Tiny, free fixes for the gaps big platforms ignore.</h1>
+    <p class="gap" aria-hidden="true" data-gap>
+      <span class="gap-line"><span data-platform>{first.platform}</span> has no <span class="miss"><span data-missing>{first.missing}</span></span>.</span>
+    </p>
+    <p class="fix" aria-hidden="true" data-fix>Now it does. Meet <a href={first.href}>{first.name}</a>.</p>
+
+    <div class="intro measure">
+      <p>
+        I'm {SITE.owner}. I find the small, obvious things big platforms never get around to building,
+        and I build them myself. Free, open source, and yours to keep.
+        If one makes your day, <a href={links.bmc}>buy me a coffee</a>.
+      </p>
+      <div class="cta">
+        <a class="btn" href="#tasty">Get the tasty emails 👅</a>
+        <a class="btn ghost" href="#shelf">Browse the shelf</a>
+      </div>
+      <p class="streak muted" data-last={lastShipped}>
+        {lastShipped ? 'Last tool shipped recently.' : 'First tool is in the oven.'}
+      </p>
+    </div>
+  </div>
+
+  <script type="application/json" id="rotation" set:html={JSON.stringify(rotation)} />
+
+  <!-- ── The Shelf ─────────────────────────────────────────────── -->
+  <section id="shelf">
+    <div class="wrap">
+      <h2>The shelf</h2>
+      <p class="lede measure">Everything I've built or am building. All free, all MIT-licensed.</p>
+      <ul class="shelf">
+        {tools.map((t) => (
+          <li class={`tool is-${t.status}`}>
+            <div class="tool-id">
+              <h3>{t.name}</h3>
+              <p class="status"><span class="dot" aria-hidden="true"></span>{statusLabel[t.status]}</p>
+            </div>
+            <div class="tool-body">
+              <p>{t.blurb}</p>
+              <p class="hood muted">{t.hood}</p>
+              {(t.install || t.repo) && (
+                <p class="tool-links">
+                  {t.install && <a href={t.install}>Install</a>}
+                  {t.repo && <a href={`https://github.com/${t.repo}`}>Source <span class="num" data-stars={t.repo}></span></a>}
+                  <a href={links.bmc}>Tip ☕</a>
+                </p>
+              )}
+              {t.status === 'next' && (
+                <p class="tool-links"><a href="#gaps">Vote on the gap board</a></p>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- ── Gap board ─────────────────────────────────────────────── -->
+  <section id="gaps">
+    <div class="wrap">
+      <h2>The gap board</h2>
+      <p class="lede measure">
+        What's the one thing your favourite app is missing? Pitch it on GitHub and vote with a 👍.
+        The top gap each month becomes the next build.
+      </p>
+      <ol class="board" data-board data-repo={`${SITE.github}/${SITE.siteRepo}`}>
+        {fallbackGaps.map((g) => (
+          <li><span class="votes num">{g.votes}</span><span class="title">{g.title}</span></li>
+        ))}
+      </ol>
+      <p class="board-note muted" data-board-note>Showing starter ideas. Live votes load from GitHub.</p>
+      <div class="cta">
+        <a class="btn" href={links.pitch}>Pitch a gap</a>
+        <a class="btn ghost" href={links.gaps}>See every pitch</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Newsletter ────────────────────────────────────────────── -->
+  <section id="tasty" class="tasty">
+    <div class="wrap">
+      <h2 class="tasty-title">We send tasty emails <span aria-hidden="true">👅</span></h2>
+      <p class="lede measure">
+        One email a week. The gap I found, how I built the fix, and the data and AI plumbing
+        underneath, explained so you could build it too. Plus the honest numbers.
+      </p>
+      <form class="signup" action={`${links.substack}/subscribe`} method="get" target="_blank" novalidate data-signup>
+        <label class="sr-only" for="email">Email address</label>
+        <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required />
+        <button class="btn" type="submit">Feed me</button>
+      </form>
+      <p class="signup-msg muted" role="status" data-signup-msg>No spam. Unsubscribe in one click.</p>
+    </div>
+  </section>
+
+  <!-- ── Open numbers ─────────────────────────────────────────── -->
+  <section id="numbers">
+    <div class="wrap">
+      <h2>The numbers, in the open</h2>
+      <p class="numbers measure">
+        So far: <strong class="num">{shippedCount}</strong> {shippedCount === 1 ? 'tool' : 'tools'} shipped, <strong class="num" data-total-stars data-repos={repos.join(',')}>0</strong> stars on GitHub, <strong class="num">{SITE.coffees}</strong> coffees bought and <strong class="num">{SITE.readers}</strong> people reading the tasty emails.
+      </p>
+      <p class="muted measure">Stars update live. The rest I update by hand, honestly.</p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import '../scripts/home.ts';
+</script>
+
+<style>
+  /* Hero */
+  .hero { padding-block: clamp(3rem, 10vw, 7.5rem) clamp(3rem, 8vw, 5.5rem); }
+  .gap {
+    font-size: clamp(2.5rem, 7.4vw, 5.6rem);
+    font-weight: 800; letter-spacing: -0.04em; line-height: 1.02;
+    margin: 0; max-width: 15ch; cursor: pointer;
+    min-height: 2.04em; /* two lines reserved so the page never jumps */
+    display: flex; align-items: flex-end;
+  }
+  .gap-line { transition: opacity 0.35s ease, transform 0.35s ease; }
+  .gap.is-out .gap-line { opacity: 0; transform: translateY(0.15em); }
+  .miss { position: relative; white-space: nowrap; }
+  .miss::after {
+    content: ''; position: absolute; left: -0.04em; right: -0.04em; top: 52%;
+    height: 0.13em; background: var(--lip); border-radius: 0.1em;
+    transform: scaleX(0); transform-origin: left center;
+    transition: transform 0.5s cubic-bezier(0.7, 0, 0.2, 1);
+  }
+  .gap.is-struck .miss::after { transform: scaleX(1); }
+
+  .fix {
+    font-size: clamp(1.35rem, 3vw, 2rem); font-weight: 600; letter-spacing: -0.02em;
+    margin: 0.9rem 0 0; min-height: 1.4em;
+    opacity: 0; transform: translateY(0.3em);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+  .fix.is-shown { opacity: 1; transform: none; }
+  .fix a { color: var(--lip); text-decoration-thickness: 2px; }
+
+  .intro { margin-top: clamp(2.5rem, 6vw, 4rem); font-size: 1.15rem; }
+  .cta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
+  .streak { font-size: 0.95rem; margin-top: 1.25rem; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gap-line, .miss::after, .fix { transition: none; }
+  }
+
+  /* Shelf */
+  .shelf { list-style: none; margin: 0; padding: 0; }
+  .tool {
+    display: grid; grid-template-columns: minmax(12rem, 18rem) 1fr; gap: 0.5rem 3rem;
+    padding-block: 2rem; border-top: 1px solid var(--rule);
+  }
+  .tool:last-child { border-bottom: 1px solid var(--rule); }
+  .tool h3 { font-size: 1.45rem; }
+  .tool-body { max-width: var(--measure); }
+  .tool-body p:last-child { margin-bottom: 0; }
+  .hood { font-size: 0.95rem; }
+  .tool-links { display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; font-weight: 600; }
+  .is-next h3 { color: var(--mute); }
+
+  .status { display: flex; align-items: center; gap: 0.5rem; font-size: 0.92rem; margin: 0.5rem 0 0; color: var(--mute); }
+  .dot { width: 0.6rem; height: 0.6rem; border-radius: 50%; border: 2px solid var(--lip); }
+  .is-live .dot, .is-beta .dot { background: var(--lip); }
+  .is-building .dot { background: linear-gradient(90deg, var(--lip) 50%, transparent 50%); }
+  .is-next .dot { border-style: dashed; border-color: var(--mute); }
+
+  @media (max-width: 40rem) {
+    .tool { grid-template-columns: 1fr; }
+  }
+
+  /* Gap board */
+  .board { list-style: none; counter-reset: gap; margin: 0; padding: 0; max-width: 46rem; }
+  .board :global(li) {
+    display: grid; grid-template-columns: 3.5rem 1fr; align-items: baseline;
+    padding-block: 0.85rem; border-top: 1px solid var(--rule); font-size: 1.1rem;
+  }
+  .board :global(li:last-child) { border-bottom: 1px solid var(--rule); }
+  .board :global(.votes) { font-weight: 800; color: var(--lip); }
+  .board :global(.votes)::after { content: ' 👍'; font-size: 0.75em; }
+  .board :global(a) { text-decoration: none; }
+  .board :global(a:hover) { text-decoration: underline; }
+  .board-note { font-size: 0.9rem; margin-top: 0.9rem; }
+
+  /* Newsletter */
+  .tasty { background: var(--blush); border-top: 0; }
+  :root[data-theme='night'] .tasty { background: #23192c; }
+  .tasty-title { font-size: clamp(2.2rem, 5.5vw, 3.6rem); letter-spacing: -0.035em; }
+  .tasty .lede { color: var(--ink); opacity: 0.8; }
+  .signup { display: flex; gap: 0.6rem; flex-wrap: wrap; max-width: 32rem; }
+  .signup input {
+    flex: 1 1 15rem; font: inherit; font-size: 1.05rem; color: var(--ink);
+    padding: 0.8rem 1.2rem; border-radius: 999px;
+    border: 1.5px solid var(--ink); background: var(--paper);
+  }
+  .signup input:focus-visible { outline-offset: 2px; }
+  .signup input[aria-invalid='true'] { border-color: var(--lip); }
+  .signup-msg { font-size: 0.92rem; margin-top: 0.9rem; color: var(--ink); opacity: 0.75; }
+
+  /* Numbers */
+  .numbers { font-size: clamp(1.3rem, 2.6vw, 1.7rem); line-height: 1.45; font-weight: 500; letter-spacing: -0.01em; margin-top: 1.25rem; }
+  .numbers strong { font-weight: 800; color: var(--lip); }
+</style>

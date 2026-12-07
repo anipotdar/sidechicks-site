@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import { links } from '../config';
+
+// Update this page whenever your focus changes. Keep it short and honest.
+const updated = '2026-12-01'; // YOUR_LAST_UPDATED_DATE
+const shown = new Date(updated).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+<Base title="Now" description="What I'm building, learning and reading right now.">
+  <article class="wrap now">
+    <h1>Now</h1>
+    <p class="muted">What I'm focused on this month. Updated {shown}.</p>
+
+    <h2>Building</h2>
+    <ul>
+      <li>Getting StickStack onto the Chrome Web Store.</li>
+      <li>Voice notes for Substack DMs.</li>
+      <li>YOUR_ITEM: anything else on the bench.</li>
+    </ul>
+
+    <h2>Learning</h2>
+    <ul>
+      <li>YOUR_ITEM: e.g. running small AI models fully in the browser.</li>
+    </ul>
+
+    <h2>Reading</h2>
+    <ul>
+      <li>YOUR_ITEM</li>
+    </ul>
+
+    <p class="aside">
+      This is a <a href="https://nownownow.com/about">now page</a>. Got a gap you want fixed?
+      <a href={links.pitch}>Pitch it</a>.
+    </p>
+  </article>
+</Base>
+
+<style>
+  .now { max-width: calc(var(--measure) + 2 * var(--gutter)); padding-block: clamp(3rem, 8vw, 6rem); }
+  h1 { font-size: clamp(2.5rem, 6vw, 4rem); letter-spacing: -0.04em; margin-bottom: 0.5rem; }
+  h2 { font-size: 1.3rem; margin: 2.5rem 0 0.6rem; }
+  ul { padding-left: 1.1rem; margin: 0; }
+  li { margin-bottom: 0.4rem; }
+  li::marker { color: var(--lip); }
+  .aside { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
+</style>

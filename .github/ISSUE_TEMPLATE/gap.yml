@@ -1,0 +1,24 @@
+name: Pitch a gap
+description: Tell me what your favourite app is missing. Top-voted gap becomes the next build.
+title: "[Gap] "
+labels: ["gap"]
+body:
+  - type: input
+    id: app
+    attributes:
+      label: Which app or platform?
+      placeholder: e.g. Substack, LinkedIn, Notion
+    validations:
+      required: true
+  - type: textarea
+    id: missing
+    attributes:
+      label: What's missing?
+      description: The thing you keep wishing it could do.
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: How do you deal with it today?
+      description: Workarounds, copy-pasting, giving up. All useful.

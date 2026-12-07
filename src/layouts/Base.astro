@@ -1,0 +1,96 @@
+---
+import '@fontsource-variable/schibsted-grotesk';
+import '../styles/global.css';
+import { SITE, links } from '../config';
+
+interface Props { title?: string; description?: string }
+const { title, description = SITE.description } = Astro.props;
+const fullTitle = title ? `${title} — side chicks` : 'side chicks — tiny fixes for big-platform gaps';
+const canonical = new URL(Astro.url.pathname, SITE.url).href;
+const og = new URL('/og.png', SITE.url).href;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta name="theme-color" content="#f7f7f4" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={og} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script is:inline>
+    try {
+      const saved = localStorage.getItem('shift');
+      const night = saved ? saved === 'night' : matchMedia('(prefers-color-scheme: dark)').matches;
+      if (night) document.documentElement.dataset.theme = 'night';
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <a class="sr-only" href="#main">Skip to content</a>
+  <header class="top wrap">
+    <a class="mark" href="/" aria-label="side chicks home">side chicks<span>.dev</span></a>
+    <nav aria-label="Main">
+      <a href="/#shelf">Shelf</a>
+      <a href="/#gaps">Gap board</a>
+      <a href="/now">Now</a>
+      <button class="shift" type="button" aria-pressed="false">Night shift</button>
+    </nav>
+  </header>
+
+  <main id="main"><slot /></main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <p class="telemetry" id="telemetry" aria-live="polite">
+        Measuring how this page reached you…
+      </p>
+      <div class="foot-row">
+        <p class="muted">Built for fun by {SITE.owner}. Every tool is free and MIT-licensed.</p>
+        <ul class="foot-links">
+          <li><a href={links.github}>GitHub</a></li>
+          {links.x && <li><a href={links.x}>X</a></li>}
+          {links.linkedin && <li><a href={links.linkedin}>LinkedIn</a></li>}
+          <li><a href={links.substack}>Newsletter</a></li>
+          <li><a href={links.bmc}>Buy me a coffee ☕</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    import '../scripts/chrome.ts';
+  </script>
+</body>
+</html>
+
+<style>
+  .top {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    padding-block: 1.4rem; flex-wrap: wrap;
+  }
+  .mark { font-weight: 800; font-size: 1.15rem; letter-spacing: -0.03em; text-decoration: none; }
+  .mark span { color: var(--lip); }
+  nav { display: flex; align-items: center; gap: clamp(0.9rem, 3vw, 1.75rem); font-size: 0.95rem; }
+  nav a { text-decoration: none; }
+  .shift {
+    font: inherit; font-size: 0.85rem; font-weight: 600; color: var(--ink);
+    background: none; border: 1px solid var(--rule); border-radius: 999px;
+    padding: 0.3rem 0.8rem; cursor: pointer;
+  }
+  .shift:hover { border-color: var(--lip); color: var(--lip); }
+
+  .foot { border-top: 1px solid var(--rule); padding-block: 2.5rem 3rem; font-size: 0.92rem; }
+  .telemetry { max-width: 46rem; margin-bottom: 1.5rem; }
+  .telemetry :global(b) { font-weight: 700; color: var(--lip); }
+  .foot-row { display: flex; justify-content: space-between; gap: 1rem 2rem; flex-wrap: wrap; }
+  .foot-row p { margin: 0; }
+  .foot-links { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; margin: 0; padding: 0; }
+</style>

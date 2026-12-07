@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import { links } from '../config';
+---
+<Base title="Page not found">
+  <div class="wrap lost">
+    <p class="big">This page has a gap.</p>
+    <p class="measure">
+      The link you followed points to nothing. Head back to the <a href="/">homepage</a>,
+      or if you think something should live here, <a href={links.pitch}>pitch it</a>.
+    </p>
+  </div>
+</Base>
+
+<style>
+  .lost { padding-block: clamp(4rem, 12vw, 9rem); }
+  .big { font-size: clamp(2.5rem, 7vw, 5rem); font-weight: 800; letter-spacing: -0.04em; line-height: 1.05; margin-bottom: 1.5rem; }
+</style>
