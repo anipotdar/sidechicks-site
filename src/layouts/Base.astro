@@ -5,7 +5,7 @@ import { SITE, links } from '../config';
 
 interface Props { title?: string; description?: string }
 const { title, description = SITE.description } = Astro.props;
-const fullTitle = title ? `${title} — side chicks` : 'side chicks — tiny fixes for big-platform gaps';
+const fullTitle = title ? `${title} — ${SITE.brand}` : `${SITE.brand} — small fixes for big apps`;
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
 const og = new URL('/og.png', SITE.url).href;
 ---
@@ -33,7 +33,7 @@ const og = new URL('/og.png', SITE.url).href;
 <body>
   <a class="sr-only" href="#main">Skip to content</a>
   <header class="top wrap">
-    <a class="mark" href="/" aria-label="side chicks home">side chicks<span>.dev</span></a>
+    <a class="mark" href="/" aria-label={`${SITE.brand} home`}>{SITE.brand}</a>
     <nav aria-label="Main">
       <a href="/#tools">Tools</a>
       <a href="/#gaps">Gap board</a>
@@ -51,7 +51,7 @@ const og = new URL('/og.png', SITE.url).href;
         Measuring how this page reached you…
       </p>
       <div class="foot-row">
-        <p class="muted">Built for fun by {SITE.owner}. Every tool is free and MIT-licensed.</p>
+        <p class="muted">Built for fun by {SITE.owner}. Named after <em>kintsugi</em>, the Japanese art of mending cracks with gold.</p>
         <ul class="foot-links">
           <li><a href={links.github}>GitHub</a></li>
           {links.x && <li><a href={links.x}>X</a></li>}
