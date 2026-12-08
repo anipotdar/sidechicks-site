@@ -4,8 +4,8 @@
 // ─────────────────────────────────────────────────────────────
 
 export const SITE = {
-  url: 'https://sidechicks-site.aniruddha-f1a.workers.dev', // switch to https://sidechicks.dev once you own it (and in astro.config.mjs)
-  brand: 'side chicks',
+  url: 'https://sidechicks-site.aniruddha-f1a.workers.dev', // switch to your own domain once you buy it (and in astro.config.mjs)
+  brand: 'kintsugi',
   owner: 'Aniruddha', // YOUR_FULL_NAME if you want it on the site
   description:
     'Tiny, free, open-source fixes for the gaps big platforms ignore. Built by Aniruddha.',

@@ -1,6 +1,6 @@
-# side chicks
+# kintsugi
 
-Tiny, free, open-source fixes for the gaps big platforms ignore. This is the code behind [sidechicks.dev](https://sidechicks.dev).
+Tiny, free, open-source fixes for the gaps big platforms ignore. Named after the Japanese art of mending cracks with gold. This is the code behind the site, live at [sidechicks-site.aniruddha-f1a.workers.dev](https://sidechicks-site.aniruddha-f1a.workers.dev).
 
 Built with [Astro](https://astro.build). Static, no backend, no trackers. Live numbers come straight from the public GitHub API in the visitor's browser.
 
@@ -40,7 +40,7 @@ Search the repo for `YOUR_` and replace each one. Nearly all of them live in two
 1. Push this repo to GitHub.
 2. Cloudflare dashboard → Workers & Pages → Create → Pages → Connect to Git → pick this repo.
 3. Framework preset: **Astro**. Build command `npm run build`, output directory `dist`.
-4. Once it's live, go to Custom domains → add `sidechicks.dev`.
+4. Once you own a domain, go to Settings → Domains & Routes → add it, then update `url` in `src/config.ts` and `site` in `astro.config.mjs`.
 
 Every push to `main` redeploys automatically.
 
